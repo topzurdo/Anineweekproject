@@ -1,0 +1,8 @@
+# Базовые зависимости образа bot-runtime: совпадают с типовым сгенерированным ботом (aiogram 3).
+aiogram>=3.7.0,<4
+python-dotenv>=1.0.0
+httpx>=0.27.0
+aiosqlite>=0.20.0
+openai>=1.50.0
+google-api-python-client>=2.150.0
+google-auth>=2.35.0
