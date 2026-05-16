@@ -1,12 +1,45 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
+  - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Не более 2 PR для npm за цикл вместо десятков отдельных пакетов.
+    groups:
+      production-dependencies:
+        dependency-type: production
+      development-dependencies:
+        dependency-type: development
+    ignore:
+      # SWC версии задаются только вместе с `next`; иначе 15.x против @next/swc 16 ломает `npm ci` / build.
+      - dependency-name: "@next/swc-*"
+      - dependency-name: "next"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "eslint-config-next"
+        update-types:
+          - version-update:semver-major
+      # Эти апгрейды — отдельные релизы / миграции.
+      - dependency-name: "tailwindcss"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "tailwind-merge"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "typescript"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "ai"
+        update-types:
+          - version-update:semver-major
 
-  - package-ecosystem: "github-actions"
+  - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -2,15 +2,17 @@ name: CI
 
 on:
   workflow_dispatch:
+  # Только default branch — избегаем дубликата CI с PR на ветках dependabot.
   push:
-    branches:
-      - "**"
-  pull_request:
     branches: [main, master]
+  pull_request:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   lint-typecheck-build:
@@ -41,11 +43,12 @@ jobs:
       REDIS_URL: redis://localhost:6379
       BETTER_AUTH_SECRET: ci-build-placeholder-32chars-min!!
       CI: "true"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version-file: package.json
           cache: npm
